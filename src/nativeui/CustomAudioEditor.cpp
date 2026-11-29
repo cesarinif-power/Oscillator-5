@@ -18,12 +18,12 @@ CustomAudioEditor::CustomAudioEditor (RNBO::JuceAudioProcessor* const p,
     , _audioProcessor (p)
     , _rnboObject (rnboObject)
     , _oscillatorAttachment (findParameter (p, "oscillator"), _oscillatorKnob)
-    , _volumeAttachment (findParameter (p, "volume"), _volumeSlider)
+    , _volumeAttachment (findParameter (p, "volume"), _volumeKnob)
 {
-    // ----- KNOB OSCILLATOR (con il tuo PNG) -----
-    // 0 = ore 12. -45 gradi = 7*pi/4 (stessa posizione), +45 gradi = 9*pi/4.
     const float pi = MathConstants<float>::pi;
 
+    // ----- KNOB OSCILLATOR (2 scatti) -----
+    // 0 = ore 12. -45 gradi = 7*pi/4 (stessa posizione), +45 gradi = 9*pi/4.
     _oscillatorKnob.setLookAndFeel (&_knobLookAndFeel);
     _oscillatorKnob.setSliderStyle (Slider::RotaryHorizontalVerticalDrag);
     _oscillatorKnob.setTextBoxStyle (Slider::NoTextBox, false, 0, 0);
@@ -32,10 +32,17 @@ CustomAudioEditor::CustomAudioEditor (RNBO::JuceAudioProcessor* const p,
                                          true);
     addAndMakeVisible (_oscillatorKnob);
 
-    // ----- SLIDER VOLUME -----
-    _volumeSlider.setSliderStyle (Slider::LinearHorizontal);
-    _volumeSlider.setTextBoxStyle (Slider::TextBoxRight, false, 60, 20);
-    addAndMakeVisible (_volumeSlider);
+    // ----- KNOB VOLUME (continuo) -----
+    // -150 gradi = 7*pi/6 (stessa posizione), +150 gradi = 17*pi/6.
+    // A metà corsa il tappo è a 0 gradi, cioè con la tacca in alto.
+    _volumeKnob.setLookAndFeel (&_volumeLookAndFeel);
+    _volumeKnob.setSliderStyle (Slider::RotaryHorizontalVerticalDrag);
+    _volumeKnob.setTextBoxStyle (Slider::NoTextBox, false, 0, 0);
+    _volumeKnob.setRotaryParameters (7.0f * pi / 6.0f,       // -150 gradi = volume 0
+                                     17.0f * pi / 6.0f,      // +150 gradi = volume 1
+                                     true);
+    _volumeKnob.setDoubleClickReturnValue (true, 0.6);       // doppio clic = torna a 0.6
+    addAndMakeVisible (_volumeKnob);
 
     // ----- SCRITTE -----
     auto setupLabel = [this] (Label& label, const char* text, Justification j)
@@ -48,17 +55,18 @@ CustomAudioEditor::CustomAudioEditor (RNBO::JuceAudioProcessor* const p,
     setupLabel (_titleLabel,  "Oscillator", Justification::centred);
     setupLabel (_cycleLabel,  "Cycle",      Justification::centred);
     setupLabel (_sawLabel,    "Saw",        Justification::centred);
-    setupLabel (_volumeLabel, "Volume",     Justification::centredLeft);
+    setupLabel (_volumeLabel, "Volume",     Justification::centred);
 
     _titleLabel.setFont (FontOptions (20.0f, Font::bold));
 
-    setSize (360, 320);
+    setSize (420, 300);
 }
 
 CustomAudioEditor::~CustomAudioEditor()
 {
-    // Stacca il look del knob prima che venga distrutto.
+    // Stacca i look dei knob prima che vengano distrutti.
     _oscillatorKnob.setLookAndFeel (nullptr);
+    _volumeKnob.setLookAndFeel (nullptr);
 }
 
 void CustomAudioEditor::paint (Graphics& g)
@@ -72,20 +80,20 @@ void CustomAudioEditor::resized()
 
     // Titolo in alto
     _titleLabel.setBounds (area.removeFromTop (30));
+    area.removeFromTop (8);
 
-    // Volume in basso
-    auto volumeRow = area.removeFromBottom (30);
-    _volumeLabel.setBounds (volumeRow.removeFromLeft (60));
-    _volumeSlider.setBounds (volumeRow);
-
-    area.removeFromBottom (10);
-
-    // Cycle / Saw sotto il knob
+    // Scritte in basso: Cycle e Saw sotto il knob di sinistra, Volume sotto quello di destra
     auto labelRow = area.removeFromBottom (24);
-    _cycleLabel.setBounds (labelRow.removeFromLeft (labelRow.getWidth() / 2));
-    _sawLabel.setBounds (labelRow);
+    auto leftLabels = labelRow.removeFromLeft (labelRow.getWidth() / 2);
+    _cycleLabel.setBounds (leftLabels.removeFromLeft (leftLabels.getWidth() / 2));
+    _sawLabel.setBounds (leftLabels);
+    _volumeLabel.setBounds (labelRow);
 
-    // Knob quadrato al centro
-    const int side = jmin (area.getWidth(), area.getHeight());
-    _oscillatorKnob.setBounds (area.withSizeKeepingCentre (side, side));
+    // Due knob quadrati, uno per colonna
+    auto leftArea  = area.removeFromLeft (area.getWidth() / 2);
+    auto rightArea = area;
+
+    const int side = jmin (leftArea.getWidth(), leftArea.getHeight());
+    _oscillatorKnob.setBounds (leftArea.withSizeKeepingCentre (side, side));
+    _volumeKnob.setBounds (rightArea.withSizeKeepingCentre (side, side));
 }
