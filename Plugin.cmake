@@ -30,9 +30,9 @@ juce_add_plugin(RNBOAudioPlugin
   EDITOR_WANTS_KEYBOARD_FOCUS FALSE
   COPY_PLUGIN_AFTER_BUILD FALSE
   PLUGIN_MANUFACTURER_CODE "Mnvt"
-  PLUGIN_CODE "Vin4"
+  PLUGIN_CODE "Vin5"
   FORMATS ${PLUGIN_FORMATS}
-  PRODUCT_NAME "Vintage4"
+  PRODUCT_NAME "Vintage5"
   ${_needs_web_browser})
 
 # `juce_generate_juce_header` will create a JuceHeader.h for a given target, which will be generated
